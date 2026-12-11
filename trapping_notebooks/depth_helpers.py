@@ -725,7 +725,7 @@ def depth_correction(df, z_bins, e_trapping, h_trapping, plot_dir="/Users/Sophie
         ax = axes[0][i]
         energies = df['energy_'+side].values
 
-        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=100, range=(line_e-25., line_e+10.), color=color, label="Uncorrected " + carrier + " signal")
+        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=int((line_e+10.) - (line_e-25.))*4, range=(line_e-25., line_e+10.), color=color, label="Uncorrected " + carrier + " signal")
         bin_centers = np.array((binedges[:-1] + binedges[1:]) / 2)
 
         fwhm, fwtm, fwhm_err, fwtm_err = get_FWHM_FWTM(bin_centers, hist)
@@ -749,7 +749,7 @@ def depth_correction(df, z_bins, e_trapping, h_trapping, plot_dir="/Users/Sophie
         df['depth_corrected_energy_'+side] = energies
 
         ax = axes[1][i]
-        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=100, range=(line_e-25., line_e+10.), color=color, label="Corrected " + carrier + " signal")
+        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=int((line_e+10.) - (line_e-25.))*4, range=(line_e-25., line_e+10.), color=color, label="Corrected " + carrier + " signal")
         bin_centers = np.array((binedges[:-1] + binedges[1:]) / 2)
 
         fwhm, fwtm, fwhm_err, fwtm_err = get_FWHM_FWTM(bin_centers, hist)
@@ -817,7 +817,7 @@ def depth_correction_CCE(df, ae, ah, b, c, sim_dCCE_path, plot_dir="//Users/Soph
         ax = axes[0][i]
         energies = df['energy_'+side].values
 
-        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=100, label="Uncorrected " + carrier + " signal", range=(erange_dict[source][0], erange_dict[source][1]), color=color)
+        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=int(erange_dict[source][1] - erange_dict[source][0])*4, label="Uncorrected " + carrier + " signal", range=(erange_dict[source][0], erange_dict[source][1]), color=color)
         bin_centers = np.array((binedges[:-1] + binedges[1:]) / 2)
 
         # fwhm_spline = UnivariateSpline(bin_centers, hist-0.5*np.max(hist))
@@ -846,7 +846,7 @@ def depth_correction_CCE(df, ae, ah, b, c, sim_dCCE_path, plot_dir="//Users/Soph
         df['depth_corrected_energy_'+side] = energies
 
         ax = axes[1][i]
-        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=100, label="Corrected " + carrier + " signal", range=(erange_dict[source][0], erange_dict[source][1]), color=color)
+        hist,binedges,_ = ax.hist(energies[~df['bad'].values], histtype="step", bins=int(erange_dict[source][1] - erange_dict[source][0])*4, label="Corrected " + carrier + " signal", range=(erange_dict[source][0], erange_dict[source][1]), color=color)
         bin_centers = np.array((binedges[:-1] + binedges[1:]) / 2)
 
         fwhm, fwtm, fwhm_err, fwtm_err = get_FWHM_FWTM(bin_centers, hist)
