@@ -110,6 +110,31 @@ def get_FWHM_FWTM(x, y, C=0.):
     fwtm_err = fwtm/np.sqrt(2.*np.sum(y))
     return fwhm, fwtm, fwhm_err, fwtm_err
 
+def get_FWHM_FWTM_CsNB(raw_energies, min_energy=650., max_energy=670.):
+    ### Reproduces spline() in plotting_helper.py (used in Cs-137_COSI_CC_Data_Peak_Characterization_2025.ipynb)
+    ### step for step, so FWHMs from the depth notebooks can be compared directly to that analysis:
+    ###   - keep energies strictly inside (min_energy, max_energy)
+    ###   - int(max_energy - min_energy)*4 bins spanning the min..max of the kept energies (plt.hist default, no fixed range)
+    ###   - every count weighted by 0.5 (this changes the default spline smoothing, so it matters)
+    ###   - FWHM/FWTM from the roots of a default (k=3) UnivariateSpline through the left bin edges,
+    ###     shifted by 0.5 / 0.1 of the maximum bin
+    ###   - error = FWHM/sqrt(2*integral of the smoothing spline through the bin centers)
+    ### Returns fwhm, fwtm, fwhm_err, hist, binedges
+    raw_energies = np.asarray(raw_energies, dtype=float)
+    energies = raw_energies[(raw_energies < max_energy) & (raw_energies > min_energy)]
+    bin_num = int(max_energy - min_energy)*4
+    hist, binedges = np.histogram(energies, bins=bin_num, weights=np.full_like(energies, 0.5))
+    bin_centers = (binedges[:-1] + binedges[1:]) / 2.
+
+    fwhm_roots = UnivariateSpline(binedges[:-1], hist-0.5*np.max(hist)).roots()
+    fwtm_roots = UnivariateSpline(binedges[:-1], hist-0.1*np.max(hist)).roots()
+    fwhm = fwhm_roots[-1]-fwhm_roots[0]
+    fwtm = fwtm_roots[-1]-fwtm_roots[0]
+
+    integral = UnivariateSpline(bin_centers, hist).integral(bin_centers[0], bin_centers[-1])
+    fwhm_err = fwhm/np.sqrt(integral*2)
+    return fwhm, fwtm, fwhm_err, hist, binedges
+
 
 
 class DepthCalibrator_Am241:
